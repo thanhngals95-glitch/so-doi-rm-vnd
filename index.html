@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sổ đơn đổi tiền</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="topbar">
+        <div>
+          <p class="eyebrow">Quản lý đơn hàng</p>
+          <h1>Sổ đổi RM / VND</h1>
+        </div>
+        <div class="topbar-actions">
+          <button id="featureMenuBtn" class="menu-button secondary" type="button" aria-expanded="false" aria-controls="featureDrawer">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </section>
+
+      <div id="featureOverlay" class="feature-overlay hidden"></div>
+      <aside id="featureDrawer" class="feature-drawer hidden" aria-label="Danh sách tính năng">
+        <div class="feature-drawer-header">
+          <div>
+            <h2>Tính năng</h2>
+            <p>Chọn mục cần thao tác</p>
+          </div>
+          <button id="closeFeatureMenuBtn" class="secondary drawer-close" type="button">Đóng</button>
+        </div>
+        <div class="feature-menu-list">
+          <button class="feature-menu-item" type="button" data-feature-target="#draftForm">Nháp báo khách</button>
+          <button class="feature-menu-item" type="button" data-feature-target="#rateFeature">Giá hôm nay</button>
+          <button class="feature-menu-item" type="button" data-feature-target="#inventoryFeature">Kho RM</button>
+          <button class="feature-menu-item" type="button" data-feature-target="#collaboratorFeature">Danh sách CTV</button>
+          <button class="feature-menu-item" type="button" data-feature-target="#storageAccountFeature">Tài khoản trữ RM</button>
+          <button class="feature-menu-item" type="button" data-feature-target="#customerFeature">Danh sách khách hàng</button>
+          <button class="feature-menu-item" type="button" data-feature-target=".table-panel">Đơn đã thực hiện</button>
+        </div>
+        <div class="feature-menu-actions">
+          <button id="exportBtn" class="secondary" type="button">Xuất CSV</button>
+          <button id="clearBtn" class="danger" type="button">Xóa dữ liệu</button>
+        </div>
+      </aside>
+
+      <section class="summary-grid" aria-label="Tổng kết (Summary)">
+        <article class="summary-card">
+          <span>Tổng có (Total received)</span>
+          <strong id="totalCredit">0 VND</strong>
+        </article>
+        <article class="summary-card">
+          <span>Tổng nợ (Total debt)</span>
+          <strong id="totalDebt">0 VND</strong>
+        </article>
+        <article class="summary-card">
+          <span>Lợi nhuận ròng (Net profit)</span>
+          <strong id="totalProfit">0 VND</strong>
+        </article>
+        <article class="summary-card">
+          <span>Sau trừ nợ (After debt)</span>
+          <strong id="netResult">0 VND</strong>
+        </article>
+      </section>
+
+      <section id="rateFeature" class="rate-workspace feature-section feature-collapsed">
+        <form id="rateForm" class="panel rate-panel">
+          <div class="panel-heading">
+            <h2>Giá hôm nay (Today rates)</h2>
+            <span id="rateUpdatedLabel">Chưa cập nhật</span>
+          </div>
+
+          <div class="rate-grid">
+            <label>
+              RM → VND - Khách lẻ (Retail)
+              <span class="input-with-unit">
+                <input id="rateMyrRetail" class="money-input" type="text" inputmode="decimal" />
+                <span class="input-unit">VND/RM</span>
+              </span>
+            </label>
+            <label>
+              RM → VND - Cộng tác viên bill &gt; 10k Hoa/cty (Collaborator, Chinese/company name)
+              <span class="input-with-unit">
+                <input id="rateMyrCtvHigh" class="money-input" type="text" inputmode="decimal" />
+                <span class="input-unit">VND/RM</span>
+              </span>
+            </label>
+            <label>
+              RM → VND - Cộng tác viên bill &lt; 10k/Tên VN (Collaborator, Vietnamese name)
+              <span class="input-with-unit">
+                <input id="rateMyrCtvLow" class="money-input" type="text" inputmode="decimal" />
+                <span class="input-unit">VND/RM</span>
+              </span>
+            </label>
+            <label>
+              VND → RM - Khách lẻ (Retail)
+              <span class="input-with-unit">
+                <input id="rateVndRetail" class="money-input" type="text" inputmode="decimal" />
+                <span class="input-unit">VND/RM</span>
+              </span>
+            </label>
+            <label>
+              VND → RM - Cộng tác viên (Collaborator)
+              <span class="input-with-unit">
+                <input id="rateVndCtv" class="money-input" type="text" inputmode="decimal" />
+                <span class="input-unit">VND/RM</span>
+              </span>
+            </label>
+            <label class="wide">
+              Ghi chú giá (Rate note)
+              <input id="rateNote" type="text" />
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button id="copyGroupRateBtn" class="secondary" type="button">Copy thông báo nhóm (Copy group notice)</button>
+            <button type="submit">Lưu giá hôm nay (Save rates)</button>
+          </div>
+
+          <label class="wide group-notice-field">
+            Thông báo nhóm thành viên (Member group notice)
+            <textarea id="groupRateMessage" rows="10" readonly></textarea>
+          </label>
+        </form>
+      </section>
+
+      <section id="collaboratorFeature" class="collaborator-workspace feature-section feature-collapsed">
+        <form id="collaboratorForm" class="panel collaborator-panel">
+          <div class="panel-heading">
+            <h2>Cộng tác viên (Collaborators)</h2>
+            <span id="collaboratorCount">0 người</span>
+          </div>
+
+          <div class="rate-grid">
+            <label>
+              Tên cộng tác viên (Name)
+              <input id="collaboratorName" type="text" placeholder="Tên dùng khi nhập khách hàng" required />
+            </label>
+            <label>
+              Giá RM → VND (RM to VND rate type)
+              <select id="collaboratorMyrRateType">
+                <option value="myrCtvHigh">Bill &gt; 10k Hoa/cty (Chinese/company name)</option>
+                <option value="myrCtvLow">Bill &lt; 10k/Tên VN (Vietnamese name)</option>
+              </select>
+            </label>
+            <label>
+              Ghi chú (Note)
+              <input id="collaboratorNote" type="text" placeholder="Tên phụ, số điện thoại, nhóm..." />
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit">Lưu cộng tác viên (Save collaborator)</button>
+          </div>
+
+          <div id="collaboratorList" class="collaborator-list"></div>
+          <p id="collaboratorEmptyState" class="empty-state">Chưa có cộng tác viên nào. (No collaborators yet.)</p>
+        </form>
+      </section>
+
+      <section id="storageAccountFeature" class="storage-account-workspace feature-section feature-collapsed">
+        <section class="panel storage-account-panel">
+          <div class="panel-heading">
+            <h2>Tài khoản trữ RM của tôi</h2>
+            <span>Danh sách riêng</span>
+          </div>
+
+          <div class="rate-grid">
+            <label>
+              Thêm tài khoản trữ
+              <input id="storageAccountName" type="text" placeholder="VD: TNG NGUYEN MINH NGUYET" />
+            </label>
+            <label>
+              Ghi chú tài khoản
+              <input id="storageAccountNote" type="text" placeholder="Ngân hàng, số TK, tên phụ..." />
+            </label>
+            <div class="form-actions storage-account-actions">
+              <button id="addStorageAccountBtn" class="secondary" type="button">Lưu tài khoản trữ</button>
+            </div>
+          </div>
+
+          <div id="storageAccountList" class="customer-list"></div>
+        </section>
+      </section>
+
+      <section class="draft-workspace">
+        <form id="draftForm" class="panel draft-panel">
+          <div class="panel-heading">
+            <h2>Nháp báo khách (Customer draft)</h2>
+            <span>Bảng phí 22/10/2024</span>
+          </div>
+
+          <div class="form-grid">
+            <label>
+              Khách hàng / CTV
+              <input id="draftCustomer" list="customerOptions" type="text" placeholder="Gõ tên khách hoặc CTV" required />
+              <datalist id="customerOptions"></datalist>
+            </label>
+            <label>
+              Chiều đổi (Direction)
+              <select id="draftDirection">
+                <option value="MYR_TO_VND">RM → VND</option>
+                <option value="VND_TO_MYR">VND → RM</option>
+              </select>
+            </label>
+            <label>
+              Loại giá (Rate type)
+              <select id="draftRateType"></select>
+              <span id="draftCollaboratorMatch" class="field-hint"></span>
+            </label>
+            <label>
+              Kiểu nhập tiền (Amount input type)
+              <select id="draftAmountMode">
+                <option value="SOURCE">Đổi từ (From)</option>
+                <option value="TARGET">Muốn nhận (Receive)</option>
+              </select>
+            </label>
+            <label>
+              <span id="draftAmountLabel">Số tiền (Amount)</span>
+              <span class="input-with-unit">
+                <input id="draftSourceAmount" class="money-input" type="text" inputmode="decimal" />
+                <span id="draftAmountUnit" class="input-unit">RM</span>
+              </span>
+              <span id="draftAmountHint" class="field-hint"></span>
+            </label>
+            <label>
+              Tỷ giá (Rate)
+              <span class="input-with-unit">
+                <input id="draftRate" class="money-input" type="text" inputmode="decimal" />
+                <span class="input-unit">VND/RM</span>
+              </span>
+            </label>
+            <div id="draftInventorySourcesWrap" class="wide retail-pool">
+              <div class="panel-heading compact-heading">
+                <h3>Nguồn RM</h3>
+                <span>Tối đa 5 nguồn</span>
+              </div>
+              <div class="inventory-source-grid">
+                <label>
+                  Nguồn 1
+                  <select id="draftInventorySource1">
+                    <option value="">Không dùng</option>
+                  </select>
+                </label>
+                <label>
+                  RM lấy
+                  <span class="input-with-unit">
+                    <input id="draftInventorySourceAmount1" class="money-input" type="text" inputmode="decimal" />
+                    <span class="input-unit">RM</span>
+                  </span>
+                </label>
+                <label>
+                  Nguồn 2
+                  <select id="draftInventorySource2">
+                    <option value="">Không dùng</option>
+                  </select>
+                </label>
+                <label>
+                  RM lấy
+                  <span class="input-with-unit">
+                    <input id="draftInventorySourceAmount2" class="money-input" type="text" inputmode="decimal" />
+                    <span class="input-unit">RM</span>
+                  </span>
+                </label>
+                <label>
+                  Nguồn 3
+                  <select id="draftInventorySource3">
+                    <option value="">Không dùng</option>
+                  </select>
+                </label>
+                <label>
+                  RM lấy
+                  <span class="input-with-unit">
+                    <input id="draftInventorySourceAmount3" class="money-input" type="text" inputmode="decimal" />
+                    <span class="input-unit">RM</span>
+                  </span>
+                </label>
+                <label>
+                  Nguồn 4
+                  <select id="draftInventorySource4">
+                    <option value="">Không dùng</option>
+                  </select>
+                </label>
+                <label>
+                  RM lấy
+                  <span class="input-with-unit">
+                    <input id="draftInventorySourceAmount4" class="money-input" type="text" inputmode="decimal" />
+                    <span class="input-unit">RM</span>
+                  </span>
+                </label>
+                <label>
+                  Nguồn 5
+                  <select id="draftInventorySource5">
+                    <option value="">Không dùng</option>
+                  </select>
+                </label>
+                <label>
+                  RM lấy
+                  <span class="input-with-unit">
+                    <input id="draftInventorySourceAmount5" class="money-input" type="text" inputmode="decimal" placeholder="Tự tính phần còn lại" />
+                    <span class="input-unit">RM</span>
+                  </span>
+                </label>
+              </div>
+              <p id="inventorySourceStatus" class="field-hint"></p>
+            </div>
+            <div id="retailPoolWrap" class="wide retail-pool">
+              <div class="panel-heading compact-heading">
+                <h3>Gom khách lẻ</h3>
+                <span>Bù phần kho không đủ</span>
+              </div>
+              <button id="toggleRetailPoolBtn" class="secondary compact-toggle" type="button">+ Gom khách lẻ</button>
+              <div id="retailPoolFields" class="rate-grid hidden">
+                <label>
+                  Người bán / nguồn gom
+                  <input id="retailPoolSeller" type="text" placeholder="VD: khách lẻ, anh A..." />
+                </label>
+                <label>
+                  Số RM gom thêm
+                  <span class="input-with-unit">
+                    <input id="retailPoolAmount" class="money-input" type="text" inputmode="decimal" />
+                    <span class="input-unit">RM</span>
+                  </span>
+                </label>
+                <label>
+                  Giá gom VND/RM
+                  <span class="input-with-unit">
+                    <input id="retailPoolRate" class="money-input" type="text" inputmode="decimal" />
+                    <span class="input-unit">VND/RM</span>
+                  </span>
+                </label>
+                <label>
+                  RM dùng cho đơn này
+                  <span class="input-with-unit">
+                    <input id="retailPoolUsed" class="money-input" type="text" inputmode="decimal" />
+                    <span class="input-unit">RM</span>
+                  </span>
+                </label>
+                <label class="wide">
+                  Trữ phần dư vào tài khoản
+                  <input id="retailPoolStorageAccount" list="inventoryAccountOptions" type="text" placeholder="VD: TRAN HOANG THANH NGA" />
+                </label>
+              </div>
+            </div>
+            <div id="draftVndRecipientWrap" class="wide retail-pool hidden">
+              <div class="panel-heading compact-heading">
+                <h3>Khách bank VND cho</h3>
+                <span>Chỉ đối soát công nợ</span>
+              </div>
+              <div class="rate-grid">
+                <label>
+                  Tài khoản nhận VND
+                  <select id="draftVndRecipientType">
+                    <option value="self">Tôi nhận</option>
+                    <option value="collaborator">CTV/người khác nhận</option>
+                  </select>
+                </label>
+                <div id="draftVndRecipientFields" class="rate-grid wide hidden">
+                  <label>
+                    Tên người nhận
+                    <input id="draftVndRecipientName" list="customerOptions" type="text" placeholder="VD: Chị Hiền" />
+                  </label>
+                  <label>
+                    Số VND người đó nhận
+                    <span class="input-with-unit">
+                      <input id="draftVndRecipientAmount" class="money-input" type="text" inputmode="decimal" />
+                      <span class="input-unit">VND</span>
+                    </span>
+                  </label>
+                  <p id="draftVndRecipientHint" class="field-hint wide"></p>
+                </div>
+              </div>
+            </div>
+            <label id="draftInventoryAccountWrap">
+              Trữ RM vào tài khoản
+              <input id="draftInventoryAccount" list="inventoryAccountOptions" type="text" placeholder="VD: TNG NGUYEN MINH NGUYET" />
+              <datalist id="inventoryAccountOptions"></datalist>
+            </label>
+            <label id="draftCtvInventoryWrap" class="checkbox-field hidden">
+              <input id="draftCtvInventory" type="checkbox" />
+              <span>Nhập kho RM CTV đang giữ hộ</span>
+            </label>
+            <label>
+              Giảm giá (Discount, RM)
+              <span class="input-with-unit">
+                <input id="draftDiscountMyr" class="money-input" type="text" inputmode="decimal" value="0" />
+                <span class="input-unit">RM</span>
+              </span>
+            </label>
+            <label>
+              Kết quả dự kiến (Estimated result)
+              <input id="draftNetAmount" type="text" readonly />
+            </label>
+            <label id="draftCollaboratorPaidVndWrap" class="hidden">
+              CTV nhận VND thực tế
+              <span class="input-with-unit">
+                <input id="draftCollaboratorPaidVnd" class="money-input" type="text" inputmode="decimal" />
+                <span class="input-unit">VND</span>
+              </span>
+              <span id="draftCollaboratorBalanceHint" class="field-hint"></span>
+            </label>
+            <label class="wide">
+              Ghi chú nháp (Draft note)
+              <input id="draftNote" type="text" placeholder="Nội dung sẽ lưu cùng nháp" />
+            </label>
+          </div>
+
+          <div class="quote-box">
+            <div>
+              <span>Phí dịch vụ (Service fee)</span>
+              <strong id="draftFee">0 RM</strong>
+            </div>
+            <div>
+              <span>Phụ phí sau 23h (Late fee)</span>
+              <strong id="draftLateFee">0 RM</strong>
+            </div>
+            <div>
+              <span>Giảm giá (Discount)</span>
+              <strong id="draftDiscountPreview">0 RM</strong>
+            </div>
+            <div>
+              <span>Phí quy VND (Fee in VND)</span>
+              <strong id="draftFeeVnd">0 VND</strong>
+            </div>
+            <div>
+              <span>Khách nhận dự kiến (Estimated received)</span>
+              <strong id="draftNetPreview">0</strong>
+            </div>
+          </div>
+
+          <label class="wide">
+            Nội dung gửi khách (Customer message)
+            <textarea id="draftMessage" rows="7" readonly></textarea>
+          </label>
+
+          <div class="form-actions">
+            <button id="copyDraftBtn" class="secondary" type="button">Copy báo giá (Copy quote)</button>
+            <button type="submit">Lưu nháp (Save draft)</button>
+            <button id="confirmCurrentDraftBtn" type="button">Lên đơn</button>
+          </div>
+        </form>
+
+        <section id="inventoryFeature" class="inventory-workspace feature-section">
+          <form id="inventoryForm" class="panel inventory-panel">
+            <div class="panel-heading">
+              <h2>Nhập tồn kho thủ công</h2>
+              <span id="inventoryTotal">0 RM</span>
+            </div>
+            <p id="inventoryStatus" class="form-status hidden" aria-live="polite"></p>
+
+            <div class="rate-grid">
+              <label>
+                Cộng tác viên
+                <input id="inventoryCollaborator" list="collaboratorOptions" type="text" placeholder="Tên CTV đang giữ RM" required />
+                <datalist id="collaboratorOptions"></datalist>
+              </label>
+              <label>
+                Số RM mua vào
+                <span class="input-with-unit">
+                  <input id="inventoryAmount" class="money-input" type="text" inputmode="decimal" required />
+                  <span class="input-unit">RM</span>
+                </span>
+              </label>
+              <label>
+                Giá mua VND/RM
+                <span class="input-with-unit">
+                  <input id="inventoryRate" class="money-input" type="text" inputmode="decimal" required />
+                  <span class="input-unit">VND/RM</span>
+                </span>
+              </label>
+              <label class="wide">
+                Ghi chú kho
+                <input id="inventoryNote" type="text" placeholder="Ngày bill, tên người gửi, ghi chú riêng..." />
+              </label>
+            </div>
+
+            <div class="inventory-bank-preview">
+              <span>VND cần bank cho CTV</span>
+              <strong id="inventoryBankAmount">0 VND</strong>
+            </div>
+
+            <div class="form-actions">
+              <button id="cancelInventoryEditBtn" class="secondary hidden" type="button">Hủy sửa lô</button>
+              <button type="submit">Nhập tồn kho</button>
+            </div>
+
+            <div id="inventorySummary" class="inventory-summary"></div>
+            <div id="inventoryList" class="draft-list"></div>
+            <p id="inventoryEmptyState" class="empty-state">Chưa có RM tồn kho. (No RM inventory yet.)</p>
+          </form>
+        </section>
+
+        <section class="panel draft-list-panel">
+          <div class="panel-heading">
+            <h2>Danh sách nháp (Drafts)</h2>
+            <span id="draftCount">0 nháp</span>
+          </div>
+          <div id="draftList" class="draft-list"></div>
+          <p id="draftEmptyState" class="empty-state">Chưa có nháp nào. (No drafts yet.)</p>
+        </section>
+      </section>
+
+      <section id="customerFeature" class="customer-workspace feature-section feature-collapsed">
+        <section class="panel customer-panel">
+          <div class="panel-heading">
+            <h2>Danh sách khách hàng</h2>
+            <span id="customerCount">0 khách</span>
+          </div>
+          <div id="customerList" class="customer-list"></div>
+          <p id="customerEmptyState" class="empty-state">Chưa có khách hàng nào. (No customers yet.)</p>
+        </section>
+      </section>
+
+      <section class="workspace">
+        <form id="orderForm" class="panel hidden">
+          <div class="panel-heading">
+            <h2>Sửa đơn đã thực hiện</h2>
+            <span id="editingLabel">Đơn mới</span>
+          </div>
+
+          <div class="form-grid">
+            <label>
+              Ngày (Date)
+              <input id="date" name="date" type="date" required />
+            </label>
+            <label>
+              Khách hàng (Customer)
+              <input id="customer" list="customerOptions" name="customer" type="text" placeholder="Tên khách" required />
+            </label>
+            <label>
+              Chiều đổi (Direction)
+              <select id="direction" name="direction">
+                <option value="MYR_TO_VND">RM → VND</option>
+                <option value="VND_TO_MYR">VND → RM</option>
+              </select>
+            </label>
+            <label>
+              Số tiền gốc (Source amount)
+              <span class="input-with-unit">
+                <input id="sourceAmount" class="money-input" name="sourceAmount" type="text" inputmode="decimal" required />
+                <span id="orderSourceAmountUnit" class="input-unit">RM</span>
+              </span>
+            </label>
+            <label>
+              Tỷ giá (Rate)
+              <span class="input-with-unit">
+                <input id="rate" class="money-input" name="rate" type="text" inputmode="decimal" required />
+                <span class="input-unit">VND/RM</span>
+              </span>
+            </label>
+            <label>
+              Số tiền quy đổi (Converted amount)
+              <input id="convertedAmount" name="convertedAmount" type="text" readonly />
+            </label>
+            <label>
+              Đã thu / có (Received, VND)
+              <span class="input-with-unit">
+                <input id="paidAmount" class="money-input" name="paidAmount" type="text" inputmode="decimal" value="0" />
+                <span class="input-unit">VND</span>
+              </span>
+            </label>
+            <label>
+              Giá vốn (Cost, VND)
+              <span class="input-with-unit">
+                <input id="costAmount" class="money-input" name="costAmount" type="text" inputmode="decimal" value="0" />
+                <span class="input-unit">VND</span>
+              </span>
+            </label>
+            <label>
+              Phí dịch vụ (Service fee, RM)
+              <span class="input-with-unit">
+                <input id="feeMyr" class="money-input" name="feeMyr" type="text" inputmode="decimal" value="0" />
+                <span class="input-unit">RM</span>
+              </span>
+            </label>
+            <label>
+              Giảm giá phí (Discount, RM)
+              <span class="input-with-unit">
+                <input id="feeDiscountMyr" class="money-input" name="feeDiscountMyr" type="text" inputmode="decimal" value="0" />
+                <span class="input-unit">RM</span>
+              </span>
+            </label>
+            <label class="wide">
+              Ghi chú (Note)
+              <textarea id="note" name="note" rows="3" placeholder="Nội dung giao dịch, tài khoản, trạng thái..."></textarea>
+            </label>
+          </div>
+
+          <div class="calculated">
+            <span>Giá trị sổ cái (Book value): <strong id="previewBookValue">0 VND</strong></span>
+            <span>Phí sau giảm (Net fee): <strong id="previewNetFee">0 VND</strong></span>
+            <span>Nợ còn lại (Remaining debt): <strong id="previewDebt">0 VND</strong></span>
+            <span>Lãi / lỗ đơn (Order P/L): <strong id="previewProfit">0 VND</strong></span>
+          </div>
+
+          <div class="form-actions">
+            <button id="cancelEditBtn" class="secondary hidden" type="button">Hủy sửa (Cancel edit)</button>
+            <button id="confirmEditBtn" type="submit">Confirm sửa đơn</button>
+          </div>
+        </form>
+
+        <section class="panel table-panel">
+          <div class="panel-heading">
+            <h2>Đơn đã thực hiện (Completed orders)</h2>
+            <input id="searchInput" type="search" placeholder="Tìm khách hàng hoặc ghi chú" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ngày (Date)</th>
+                  <th>Khách (Customer)</th>
+                  <th>Chiều (Direction)</th>
+                  <th>Gốc (Source)</th>
+                  <th>Quy đổi (Converted)</th>
+                  <th>Có (Received)</th>
+                  <th>Nợ (Debt)</th>
+                  <th>Lợi nhuận ròng</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+          <div class="table-actions">
+            <button id="toggleOrdersBtn" class="secondary hidden" type="button">Xem thêm đơn</button>
+          </div>
+          <p id="emptyState" class="empty-state">Chưa có đơn hàng nào. (No orders yet.)</p>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
